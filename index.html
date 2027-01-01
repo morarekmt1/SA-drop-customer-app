@@ -1,0 +1,1902 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SA PriceDrop — Catalogues, Delivery &amp; Same-Good Price Compare</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #ffffff;
+      --muted: #f5f5f7;
+      --border: #e6e6ea;
+      --text: #111111;
+      --subtext: #5f6368;
+      --accent: #c62828;
+      --green: #0f7a3e;
+      --green-soft: #e7f8ee;
+      --amber: #b45309;
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.06);
+      --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.16);
+      --radius-lg: 18px;
+      --radius-pill: 999px;
+      --topbar-height: 62px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #eef0f3;
+      color: var(--text);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      max-width: 480px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      background: var(--bg);
+      position: relative;
+      padding-bottom: 92px;
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.08);
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
+
+    /* Sticky Top Location Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid #f0f0f2;
+      padding: 12px 16px 10px;
+    }
+
+    .loc-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+
+    .loc-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: transparent;
+      border: 0;
+      padding: 4px 0;
+      cursor: pointer;
+      text-align: left;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .loc-title { font-size: 15px; font-weight: 850; letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .loc-sub { font-size: 11px; color: var(--subtext); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .icon-btn {
+      position: relative;
+      height: 36px;
+      padding: 0 11px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      display: inline-block;
+    }
+
+    .bell-dot {
+      position: absolute;
+      top: 6px;
+      right: 7px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    /* Strips & Chips */
+    .cat-strip, .filter-row, .compare-cats {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 8px 16px;
+      align-items: center;
+    }
+
+    .cat-btn {
+      flex-shrink: 0;
+      padding: 7px 13px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 750;
+      cursor: pointer;
+    }
+    .cat-btn.active { background: var(--text); color: #fff; border-color: var(--text); }
+
+    .chip, .mini-chip {
+      flex-shrink: 0;
+      padding: 6px 11px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 11.5px;
+      font-weight: 750;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      white-space: nowrap;
+    }
+    .chip.active, .mini-chip.active { background: var(--text); color: #fff; border-color: var(--text); }
+    .compare-pill { border-color: rgba(15, 122, 62, 0.35); color: var(--green); background: var(--green-soft); }
+    .compare-pill.active { background: var(--green); color: #fff; border-color: var(--green); }
+
+    .sort-select, .input-control {
+      height: 34px;
+      padding: 0 11px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 650;
+      flex-shrink: 0;
+    }
+    .input-control { width: 100%; }
+
+    /* Sections */
+    .section, .compare-box { padding: 10px 16px; }
+    .compare-box.highlighted { outline: 2px solid var(--green); border-radius: 18px; margin: 0 8px; }
+    .section-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+    .section-title { margin: 0; font-size: 16px; font-weight: 900; letter-spacing: -0.02em; }
+    .section-sub, .cmp-unit, .cmp-meta { font-size: 11.5px; color: var(--subtext); margin: 2px 0 0; }
+    .link-btn { background: transparent; border: 0; color: var(--text); font-size: 12px; font-weight: 850; cursor: pointer; padding: 4px 0; flex-shrink: 0; }
+
+    .compare-cards { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+    .cmp-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 12px;
+      background: #fff;
+      box-shadow: var(--shadow-sm);
+    }
+    .cmp-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .cmp-title { margin: 0; font-size: 14px; font-weight: 850; }
+    .badge-best {
+      background: var(--green-soft);
+      color: var(--green);
+      font-size: 10.5px;
+      font-weight: 850;
+      padding: 4px 8px;
+      border-radius: var(--radius-pill);
+      white-space: nowrap;
+    }
+
+    .cmp-rows { margin-top: 8px; display: flex; flex-direction: column; gap: 8px; }
+    .cmp-row {
+      display: flex;
+      gap: 10px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      align-items: center;
+    }
+    .cmp-row.lowest {
+      background: var(--green-soft);
+      border-color: rgba(15, 122, 62, 0.32);
+    }
+    .cmp-brand {
+      width: 68px;
+      height: 68px;
+      flex-shrink: 0;
+      background: #f3f4f6;
+      border-radius: 10px;
+      border: 1px solid #e5e7eb;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 4px;
+      font-size: 10.5px;
+      font-weight: 850;
+      line-height: 1.15;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: #111111;
+      overflow: hidden;
+    }
+    .cmp-brand img { width: 100%; height: 100%; object-fit: cover; border-radius: 8px; display: block; }
+    .cmp-mid { flex: 1; min-width: 0; }
+    .cmp-store {
+      font-weight: 800;
+      font-size: 13.5px;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: var(--text);
+    }
+    .cmp-name {
+      font-size: 12px;
+      color: #4b5563;
+      line-height: 1.25;
+      margin-top: 2px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .cmp-pack { font-size: 11px; color: #6b7280; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cmp-right { text-align: right; flex-shrink: 0; width: 94px; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+    .cmp-perkg { font-weight: 900; font-size: 13.5px; line-height: 1.15; color: var(--text); }
+    .cmp-row.lowest .cmp-perkg { color: var(--green); }
+    .cmp-packprice { font-size: 10.5px; color: #4b5563; line-height: 1.2; white-space: nowrap; }
+    .cmp-old { font-size: 10.5px; color: #9ca3af; text-decoration: line-through; line-height: 1.15; white-space: nowrap; }
+    .cmp-add {
+      background: #111111;
+      color: #ffffff;
+      border: 0;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 11.5px;
+      font-weight: 800;
+      margin-top: 4px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .cmp-now { font-weight: 850; font-size: 13px; }
+    .cmp-row.lowest .cmp-now { color: var(--green); }
+
+    .brand-tile {
+      width: 76px;
+      min-height: 54px;
+      border-radius: 10px;
+      background: #f3f4f6;
+      border: 1px solid #e5e7eb;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 6px;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .brand-tile-label { font-size: 10.5px; font-weight: 850; color: #111111; text-transform: uppercase; letter-spacing: 0.04em; line-height: 1.15; word-break: break-word; }
+
+    .cmp-actions { display: flex; gap: 8px; margin-top: 10px; }
+    .btn-dark { flex: 1; height: 36px; border-radius: 11px; border: 0; background: var(--text); color: #fff; font-size: 12px; font-weight: 800; cursor: pointer; }
+    .btn-soft { height: 36px; padding: 0 11px; border-radius: 11px; border: 1px solid var(--border); background: #fff; color: var(--text); font-size: 12px; font-weight: 800; cursor: pointer; }
+    .btn-wa {
+      height: 36px; padding: 0 12px; border-radius: 11px; border: 1px solid rgba(15, 122, 62, 0.35);
+      background: var(--green-soft); color: var(--green); font-size: 12px; font-weight: 800;
+      text-decoration: none; display: inline-flex; align-items: center; justify-content: center;
+    }
+
+    /* Stores */
+    .h-scroll { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 4px; }
+    .store-card {
+      width: 248px; flex-shrink: 0; border: 1px solid var(--border); border-radius: var(--radius-lg);
+      overflow: hidden; background: #fff; box-shadow: var(--shadow-sm); display: flex; flex-direction: column;
+    }
+    .store-banner { height: 102px; padding: 12px; color: #fff; display: flex; flex-direction: column; justify-content: space-between; }
+    .store-tag { align-self: flex-start; background: var(--accent); color: #fff; font-size: 10px; font-weight: 850; padding: 3px 8px; border-radius: var(--radius-pill); }
+    .store-banner-title { font-size: 17px; font-weight: 900; line-height: 1.05; }
+    .store-banner-sub { font-size: 11px; opacity: 0.92; }
+    .store-body { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .store-name-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .store-name { font-size: 14.5px; font-weight: 850; margin: 0; }
+    .fav-btn { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--border); background: #fff; display: grid; place-items: center; cursor: pointer; font-size: 14px; flex-shrink: 0; }
+    .fav-btn.active { border-color: #fecaca; background: #fef2f2; color: var(--accent); }
+    .delivery-meta { font-size: 11.5px; color: var(--subtext); font-weight: 650; }
+    .store-preview { font-size: 11.5px; color: #333; background: #f6f6f8; border-radius: 10px; padding: 6px 8px; line-height: 1.35; }
+    .store-cta-row { display: flex; gap: 6px; margin-top: auto; padding-top: 4px; }
+
+    .cat-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    .cat-card { border: 1px solid var(--border); border-radius: 16px; padding: 12px; background: #fff; display: flex; align-items: center; gap: 10px; }
+    .cat-badge { width: 52px; height: 52px; border-radius: 14px; color: #fff; font-weight: 900; font-size: 11px; display: grid; place-items: center; text-align: center; padding: 4px; flex-shrink: 0; }
+
+    /* Docked 5-Button Bottom Navigation Bar */
+    .bottom-nav {
+      position: fixed;
+      left: 50%;
+      bottom: 0;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      height: 64px;
+      background: rgba(255, 255, 255, 0.98);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      align-items: center;
+      z-index: 40;
+      box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.06);
+    }
+
+    .nav-btn {
+      position: relative;
+      height: 100%;
+      border: 0;
+      background: transparent;
+      color: var(--subtext);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      cursor: pointer;
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+
+    .nav-btn.active { color: var(--text); font-weight: 900; }
+    .nav-btn.active::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 22%; right: 22%;
+      height: 2.5px;
+      border-radius: 0 0 999px 999px;
+      background: var(--text);
+    }
+
+    .nav-icon { font-size: 11px; font-weight: 800; line-height: 1.1; }
+    .order-dot { position: absolute; top: 9px; right: 24%; width: 8px; height: 8px; border-radius: 50%; background: var(--green); display: none; }
+    .order-dot.active { display: block; }
+    .nav-badge {
+      position: absolute; top: 6px; right: 16%;
+      min-width: 18px; height: 18px; padding: 0 4px;
+      border-radius: 999px; background: var(--accent); color: #fff;
+      font-size: 10px; font-weight: 900; display: grid; place-items: center;
+    }
+
+    /* Drawer */
+    .drawer-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.45); z-index: 90; display: none; align-items: flex-end; justify-content: center; }
+    .drawer-backdrop.open { display: flex; }
+    .drawer { position: fixed; left: 0; right: 0; bottom: 0; top: auto; width: 100%; max-width: 480px; margin: 0 auto; max-height: 88vh; background: #fff; border-radius: 20px 20px 0 0; display: flex; flex-direction: column; overflow: hidden; box-shadow: var(--shadow-lg); z-index: 100; }
+    .drawer-head { padding: 14px 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-shrink: 0; }
+    .drawer-title { margin: 0; font-size: 16.5px; font-weight: 850; }
+    .drawer-body { padding: 14px 16px 26px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+    .close-btn { width: 34px; height: 34px; border-radius: 50%; border: 0; background: var(--muted); font-size: 15px; font-weight: 800; cursor: pointer; }
+
+    .form-grid { display: flex; flex-direction: column; gap: 8px; }
+    .form-label { font-size: 11.5px; font-weight: 750; color: var(--subtext); }
+    .setting-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; background: #fafafa; }
+
+    .toast {
+      position: fixed; left: 50%; bottom: 78px; transform: translateX(-50%) translateY(16px);
+      background: #111; color: #fff; padding: 9px 15px; border-radius: var(--radius-pill);
+      font-size: 12.5px; font-weight: 700; opacity: 0; pointer-events: none;
+      transition: all 0.2s ease; z-index: 110; white-space: nowrap;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .deal-badge {
+      font-size: 10px;
+      font-weight: 850;
+      padding: 2px 7px;
+      border-radius: 999px;
+      display: inline-block;
+      margin-top: 4px;
+      letter-spacing: 0.01em;
+    }
+    .badge-must { background: #dc2626; color: #fff; }
+    .badge-buy { background: #16a34a; color: #fff; }
+    .badge-compare { background: #f59e0b; color: #111; }
+    .badge-doubt { background: #e5e7eb; color: #111; }
+
+    #itemCatRow {
+      position: sticky;
+      top: var(--topbar-height, 62px);
+      z-index: 25;
+      background: rgba(255, 255, 255, 0.97);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid #f0f0f2;
+      padding: 8px 16px;
+      margin: 0;
+    }
+    main { padding-top: 8px; padding-bottom: 90px; }
+  </style>
+</head>
+<body>
+  <div class="app-shell" id="app">
+    <header class="topbar" id="topbar">
+      <div class="loc-row">
+        <button type="button" class="loc-btn" id="openLocationBtn">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.2">
+            <path d="M12 21s-6-5.35-6-11a6 6 0 1 1 12 0c0 5.65-6 11-6 11z" />
+            <circle cx="12" cy="10" r="2.5" />
+          </svg>
+          <div style="min-width:0">
+            <div class="loc-title" id="locationLabel">Springs NU, Springs</div>
+            <div class="loc-sub" id="locationSub">10 Winterberg Blvd · Covered · East Rand Rider Pool</div>
+          </div>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.4">
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </button>
+        <button type="button" class="icon-btn" id="liveDemoBtn" title="Multi-Stop Live Driver Track">
+          <span class="live-dot"></span>
+          <span>Live Track</span>
+        </button>
+        <button type="button" class="icon-btn" id="openAlertsBtn" aria-label="Alerts" style="padding:0 10px">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2">
+            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+            <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+          </svg>
+          <span class="bell-dot" id="alertDot"></span>
+        </button>
+      </div>
+    </header>
+
+    <section class="cat-strip no-scrollbar" id="categoryStrip"></section>
+
+    <section class="filter-row no-scrollbar" id="filterRow">
+      <button type="button" class="chip compare-pill" id="chipCompareSameGood">Compare Same Good</button>
+      <button type="button" class="chip" id="chipOpenNow">Open Now</button>
+      <button type="button" class="chip" id="chipRating45">4.5+ Rating</button>
+      <button type="button" class="chip" id="chipFreeDelivery">Free Delivery</button>
+      <button type="button" class="chip" id="chipOffers">Offers</button>
+      <button type="button" class="chip" id="chipDrop30">30%+ Drop</button>
+      <button type="button" class="chip" id="chipUnder100">Under R100</button>
+      <button type="button" class="chip" id="chipCatalogues">Catalogue Only</button>
+      <button type="button" class="chip" id="chipUnder30Min">Under 30 min</button>
+      <select class="sort-select" id="sortSelect" aria-label="Sort stores">
+        <option value="recommended">Sort: Recommended</option>
+        <option value="fastest">Fastest ETA</option>
+        <option value="lowest-fee">Lowest Fee</option>
+        <option value="biggest-drop">Biggest Drop</option>
+        <option value="closest">Closest (km)</option>
+      </select>
+      <button type="button" class="chip" id="chipReset" style="display:none">Reset</button>
+    </section>
+
+    <section class="filter-row no-scrollbar" id="itemCatRow" style="display:flex;padding-top:2px"></section>
+
+    <main id="mainFeed">
+      <section class="section" id="storesFeedSection">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title" id="feedTitle">All Stores &amp; Specials (12)</h2>
+            <p class="section-sub" id="feedSub">Tap any store to browse specials &amp; add to your multi-store basket</p>
+          </div>
+          <button type="button" class="link-btn" id="openSearchDrawerBtn">Search</button>
+        </div>
+        <div class="cat-grid" id="storeFeed"></div>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Featured Catalogues &amp; Stores</h2>
+            <p class="section-sub">Food Lover's Market, Shoprite, Boxer Superstores &amp; Spur Steak Ranches</p>
+          </div>
+        </div>
+        <div class="h-scroll no-scrollbar" id="storeCarousel"></div>
+      </section>
+    </main>
+
+    <section class="compare-box" id="compareSection">
+      <div class="section-head" style="margin-bottom:6px">
+        <div>
+          <h2 class="section-title">Compare prices for the same good</h2>
+          <p class="section-sub" id="compareStatusSub">Side-by-side normalized ZAR prices · Tap Add on whichever store you choose</p>
+        </div>
+        <button type="button" class="link-btn" id="openCompareDrawerBtn">Matrix</button>
+      </div>
+      <label style="display:flex;gap:8px;align-items:center;font-size:12px;font-weight:750;margin:6px 0 2px;cursor:pointer">
+        <input type="checkbox" id="autoLowestToggle" />
+        Auto-pick Lowest Price? (OFF = you choose)
+      </label>
+      <p style="font-size:11px;color:#5f6368;margin:0 0 8px">OFF means: Compare shows all stores, you tap Add on the one YOU want.</p>
+      <input type="search" class="input-control" id="compareSearchInput" placeholder="Search shared goods (chicken, oil, sugar, maize, cola, cheese, sunlight, ribs)..." />
+      <div class="compare-cats no-scrollbar" id="compareCategoryChips"></div>
+      <div class="compare-cards" id="compareCards"></div>
+    </section>
+
+    <nav class="bottom-nav" id="bottomNav" aria-label="Primary Navigation">
+      <button type="button" class="nav-btn active" id="navHomeBtn" data-nav="home">
+        <span class="nav-icon">Home</span>
+      </button>
+      <button type="button" class="nav-btn" id="navCompareBtn" data-nav="compare">
+        <span class="nav-icon">Compare</span>
+      </button>
+      <button type="button" class="nav-btn" id="navStoresBtn" data-nav="stores">
+        <span class="nav-icon">Stores</span>
+      </button>
+      <button type="button" class="nav-btn" id="bottomCartBtn" data-nav="basket">
+        <span class="nav-icon">Basket</span>
+        <span class="nav-badge" id="cartCountBadge">0</span>
+      </button>
+      <button type="button" class="nav-btn" id="navProfileBtn" data-nav="profile">
+        <span class="nav-icon">Profile</span>
+        <span class="order-dot" id="orderDot"></span>
+      </button>
+    </nav>
+
+    <div class="drawer-backdrop" id="drawerBackdrop">
+      <div class="drawer" id="drawer" role="dialog" aria-modal="true">
+        <div class="drawer-head">
+          <h3 class="drawer-title" id="drawerTitle">Drawer</h3>
+          <button type="button" class="close-btn" id="closeDrawerBtn">X</button>
+        </div>
+        <div class="drawer-body" id="drawerBody"></div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "sa_pricedrop_v18";
+      const CHANNEL_NAME = "sa_pricedrop_v18_live_sync";
+      const ITEM_CATS = ["All", "Meat & Braai", "Pantry", "Bakery", "Drinks", "Dairy & Eggs", "Home & Basics", "Meals"];
+      const zar = (n) => "R " + Number(n || 0).toFixed(2).replace(".", ",");
+      const escapeHtml = (str) => String(str ?? "").replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+
+      const getBrandLabel = (item, storeName) => {
+        const raw = item && typeof item.brand === "string" ? item.brand.trim() : "";
+        if (raw) return raw.toUpperCase();
+        return String(storeName || "SPECIAL").split(" ")[0].toUpperCase();
+      };
+
+      const formatItemTitle = (item) => {
+        if (!item) return "";
+        const name = String(item.name || "").trim();
+        const brand = String(item.brand || "").trim();
+        if (!brand) return name;
+        if (name.toLowerCase().startsWith(brand.toLowerCase())) return name;
+        return `${brand} ${name}`.trim();
+      };
+
+      const LOCATIONS = [
+        { label: "Springs NU, Springs", sub: "10 Winterberg Blvd · Covered · East Rand Rider Pool" },
+        { label: "Modder East, Springs", sub: "6 Laingsberg Rd · Covered · East Rand Rider Pool" },
+        { label: "Benoni Central", sub: "Lakeside & Northmead · Covered · East Rand Rider Pool" },
+        { label: "Daveyton Ext 2", sub: "Chris Hani Rd · Covered · Boxer & Shoprite Specials" },
+        { label: "Tembisa South", sub: "Andrew Mapheto Dr · Covered · Festive PriceDrops" },
+        { label: "Johannesburg CBD", sub: "Braamfontein & Newtown · Covered · SA PriceDrop" },
+        { label: "Pretoria Hatfield", sub: "Burnett St · Covered · Festive PriceDrops" },
+        { label: "Cape Town Gardens", sub: "Kloof St · Covered · Coastal Catalogues" },
+        { label: "Durban Umhlanga", sub: "Chartwell Dr · Covered · Coastal Catalogues" }
+      ];
+
+      const CATEGORIES = [
+        { id: "Grocery", label: "Grocery" },
+        { id: "Breakfast", label: "Breakfast" },
+        { id: "Pizza", label: "Pizza" },
+        { id: "Festive", label: "Festive shop" },
+        { id: "Gifts", label: "Gifts" },
+        { id: "Tech", label: "Tech" },
+        { id: "Appliances", label: "Appliances" }
+      ];
+
+      const BASE_STORES = [
+        {
+          id: "food-lovers", name: "Food Lover's Market", area: "Springsgate & Benoni", validity: "Valid 13 Dec – 20 Dec",
+          deliveryFee: 28, etaMin: 35, distanceKm: 4.8, rating: 4.8, openNow: true, badge: "9-PAGE FLYER",
+          maxDrop: 35, isCatalogue: true, categories: ["Grocery", "Breakfast", "Festive", "Gifts"],
+          bg: "linear-gradient(135deg, #14532d 0%, #16a34a 100%)",
+          items: [
+            { id: "fl-1", page: "Home & Basics", brand: "SUNLIGHT", img: "", name: "Dishwashing Liquid 750ml (2 for R60)", unit: "2 x 750ml", was: 76, now: 60, pct: 21, compareKey: "dish-liquid", normQty: 2, normUnit: "750ml" },
+            { id: "fl-2", page: "Home & Basics", brand: "DOMESTOS", img: "", name: "Thick Bleach 750ml (2 for R55)", unit: "2 x 750ml", was: 74, now: 55, pct: 26, compareKey: null },
+            { id: "fl-3", page: "Pantry", brand: "JUNGLE", img: "", name: "Oats 1kg", unit: "1kg pack", was: 52.99, now: 37.99, pct: 28, compareKey: null },
+            { id: "fl-7", page: "Drinks", brand: "COCA-COLA", img: "", name: "1.5L (2 for R35)", unit: "2 x 1.5L (3L total)", was: 44, now: 35, pct: 20, compareKey: "cola-per-l", normQty: 3, normUnit: "L" },
+            { id: "fl-8", page: "Dairy & Eggs", brand: "CLOVER", img: "", name: "Fresh Cream 500ml (2 for R100)", unit: "2 x 500ml", was: 130, now: 100, pct: 23, compareKey: null },
+            { id: "fl-10", page: "Meat & Braai", brand: "RAINBOW", img: "", name: "Whole Chicken", unit: "Per kg", was: 69.99, now: 49.99, pct: 29, compareKey: "chicken-per-kg", normQty: 1, normUnit: "kg" },
+            { id: "fl-16", page: "Pantry", brand: "HULETTS", img: "", name: "Light Brown & White Sugar Combo", unit: "2kg + 2kg (4kg total)", was: 113.99, now: 89.99, pct: 21, compareKey: "sugar-per-kg", normQty: 4, normUnit: "kg" },
+            { id: "fl-17", page: "Bakery", brand: "ALBANY", img: "", name: "Artisanal Sourdough & Rolls", unit: "Loaf + 6 rolls", was: 64.99, now: 49.99, pct: 23, compareKey: null }
+          ]
+        },
+        {
+          id: "shoprite", name: "Shoprite", area: "Springs & Daveyton", validity: "Valid 04 – 27 Dec",
+          deliveryFee: 25, etaMin: 30, distanceKm: 3.4, rating: 4.7, openNow: true, badge: "MONEY MARKET",
+          maxDrop: 32, isCatalogue: true, categories: ["Grocery", "Breakfast", "Festive"],
+          bg: "linear-gradient(135deg, #991b1b 0%, #dc2626 100%)",
+          items: [
+            { id: "sr-1", page: "Pantry", brand: "SUNFOIL", img: "", name: "Sunflower Oil 2L", unit: "2L bottle", was: 79.99, now: 54.99, pct: 31, compareKey: "oil-2l", normQty: 2, normUnit: "L" },
+            { id: "sr-2", page: "Pantry", brand: "SELATI", img: "", name: "White Sugar 2kg", unit: "2kg bag", was: 55.99, now: 41.99, pct: 25, compareKey: "sugar-per-kg", normQty: 2, normUnit: "kg" },
+            { id: "sr-3", page: "Pantry", brand: "WHITE STAR", img: "", name: "Maize Meal 2.5kg", unit: "2.5kg bag", was: 42.99, now: 31.99, pct: 26, compareKey: "maize-2-5kg", normQty: 2.5, normUnit: "kg" },
+            { id: "sr-4", page: "Drinks", brand: "COCA-COLA", img: "", name: "Original 2L", unit: "2L bottle", was: 29.99, now: 21.99, pct: 27, compareKey: "cola-per-l", normQty: 2, normUnit: "L" },
+            { id: "sr-5", page: "Dairy & Eggs", brand: "CLOVER", img: "", name: "Mature Cheddar 500g", unit: "500g block", was: 119.99, now: 84.99, pct: 29, compareKey: "cheese-500g", normQty: 0.5, normUnit: "kg" },
+            { id: "sr-6", page: "Home & Basics", brand: "SUNLIGHT", img: "", name: "Dishwashing Liquid 750ml", unit: "750ml bottle", was: 44.99, now: 33.99, pct: 24, compareKey: "dish-liquid", normQty: 1, normUnit: "750ml" },
+            { id: "sr-7", page: "Meat & Braai", brand: "RAINBOW", img: "", name: "Fresh Chicken Braai Pack 2kg", unit: "2kg pack", was: 129.99, now: 94.99, pct: 27, compareKey: "chicken-per-kg", normQty: 2, normUnit: "kg" },
+            { id: "sr-8", page: "Meals", brand: "SPUR", img: "", name: "Rib & Burger Family Combo", unit: "Combo", was: 219.99, now: 169.99, pct: 23, compareKey: "spur-combo", normQty: 1, normUnit: "combo" },
+            { id: "sr-9", page: "Bakery", brand: "ALBANY", img: "", name: "Fresh White & Brown Bread Loaf 700g", unit: "700g loaf", was: 22.99, now: 17.99, pct: 22, compareKey: null }
+          ]
+        },
+        {
+          id: "boxer", name: "Boxer Superstores", area: "Daveyton & Springs", validity: "Valid 02 – 28 Dec",
+          deliveryFee: 22, etaMin: 40, distanceKm: 6.1, rating: 4.6, openNow: true, badge: "PUNCH DEALS",
+          maxDrop: 34, isCatalogue: true, categories: ["Grocery", "Breakfast", "Festive"],
+          bg: "linear-gradient(135deg, #065f46 0%, #d97706 100%)",
+          items: [
+            { id: "bx-1", page: "Pantry", brand: "IWISA", img: "", name: "Super Maize Meal 2.5kg", unit: "2.5kg bag", was: 41.99, now: 29.99, pct: 29, compareKey: "maize-2-5kg", normQty: 2.5, normUnit: "kg" },
+            { id: "bx-2", page: "Pantry", brand: "GOLDEN CLOUD", img: "", name: "Sunflower Oil 2L", unit: "2L bottle", was: 78.99, now: 51.99, pct: 34, compareKey: "oil-2l", normQty: 2, normUnit: "L" },
+            { id: "bx-3", page: "Pantry", brand: "HULETTS", img: "", name: "White Sugar 2kg", unit: "2kg bag", was: 54.99, now: 39.99, pct: 27, compareKey: "sugar-per-kg", normQty: 2, normUnit: "kg" },
+            { id: "bx-4", page: "Meat & Braai", brand: "COUNTY FAIR", img: "", name: "Chicken Braai Pack 2kg", unit: "2kg pack", was: 119.99, now: 84.99, pct: 29, compareKey: "chicken-per-kg", normQty: 2, normUnit: "kg" },
+            { id: "bx-5", page: "Home & Basics", brand: "SUNLIGHT", img: "", name: "Dishwashing Liquid 750ml", unit: "750ml bottle", was: 42.99, now: 29.99, pct: 30, compareKey: "dish-liquid", normQty: 1, normUnit: "750ml" }
+          ]
+        },
+        {
+          id: "spur", name: "Spur Steak Ranches", area: "Springs Gate & Benoni", validity: "Valid 01 – 31 Dec",
+          deliveryFee: 32, etaMin: 28, distanceKm: 4.1, rating: 4.6, openNow: true, badge: "GRILL DROPS",
+          maxDrop: 25, isCatalogue: true, categories: ["Pizza", "Festive", "Gifts"],
+          bg: "linear-gradient(135deg, #18181b 0%, #991b1b 100%)",
+          items: [
+            { id: "sp-1", page: "Meals", brand: "SPUR", img: "", name: "Cheddamelt Burger & Ribs Combo", unit: "Meal combo", was: 199.9, now: 149.9, pct: 25, compareKey: "spur-combo", normQty: 1, normUnit: "combo" },
+            { id: "sp-2", page: "Meat & Braai", brand: "SPUR", img: "", name: "Quarter Chicken & Chips", unit: "Prepared meal", was: 89.9, now: 69.9, pct: 22, compareKey: null },
+            { id: "sp-3", page: "Drinks", brand: "SPUR", img: "", name: "Bottomless Soft Drink Jug", unit: "Dine-in jug", was: 44.9, now: 32.9, pct: 27, compareKey: null }
+          ]
+        },
+        {
+          id: "makro", name: "Makro PriceDrops", area: "Carnival & Benoni", validity: "Valid 05 – 24 Dec",
+          deliveryFee: 0, etaMin: 55, distanceKm: 9.2, rating: 4.5, openNow: true, badge: "FREE DELIV DROP",
+          maxDrop: 36, isCatalogue: false, categories: ["Grocery", "Tech", "Appliances"],
+          bg: "linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%)",
+          items: [
+            { id: "mk-1", page: "Pantry", brand: "SUNFOIL", img: "", name: "Sunflower Oil 2L", unit: "2L bottle", was: 79.99, now: 53.99, pct: 33, compareKey: "oil-2l", normQty: 2, normUnit: "L" },
+            { id: "mk-2", page: "Dairy & Eggs", brand: "LANCEWOOD", img: "", name: "Cheddar 500g", unit: "500g block", was: 124.99, now: 79.99, pct: 36, compareKey: "cheese-500g", normQty: 0.5, normUnit: "kg" },
+            { id: "mk-3", page: "Drinks", brand: "COCA-COLA", img: "", name: "2L", unit: "2L bottle", was: 28.99, now: 20.99, pct: 28, compareKey: "cola-per-l", normQty: 2, normUnit: "L" }
+          ]
+        },
+        {
+          id: "sixty60", name: "Checkers Sixty60 Drops", area: "Springs & Benoni", validity: "Valid 12 – 23 Dec",
+          deliveryFee: 19, etaMin: 25, distanceKm: 2.7, rating: 4.8, openNow: true, badge: "30-MIN DROP",
+          maxDrop: 32, isCatalogue: false, categories: ["Grocery", "Breakfast", "Festive"],
+          bg: "linear-gradient(135deg, #047857 0%, #10b981 100%)",
+          items: [
+            { id: "ck-1", page: "Pantry", brand: "HULETTS", img: "", name: "White Sugar 2kg", unit: "2kg bag", was: 56.99, now: 38.99, pct: 32, compareKey: "sugar-per-kg", normQty: 2, normUnit: "kg" },
+            { id: "ck-2", page: "Home & Basics", brand: "SUNLIGHT", img: "", name: "Dishwashing Liquid 750ml", unit: "750ml bottle", was: 43.99, now: 31.99, pct: 27, compareKey: "dish-liquid", normQty: 1, normUnit: "750ml" },
+            { id: "ck-3", page: "Dairy & Eggs", brand: "CLOVER", img: "", name: "Dairy Cheddar 500g", unit: "500g block", was: 118.99, now: 82.99, pct: 30, compareKey: "cheese-500g", normQty: 0.5, normUnit: "kg" }
+          ]
+        },
+        {
+          id: "spar-benoni", name: "SPAR Benoni", area: "Northmead, Benoni", validity: "R28 Delivery · 65 min",
+          deliveryFee: 28, etaMin: 65, distanceKm: 7.6, rating: 4.4, openNow: false, badge: "ITEMS ON SALE",
+          maxDrop: 25, isCatalogue: false, categories: ["Grocery", "Breakfast", "Festive"],
+          bg: "linear-gradient(135deg, #166534 0%, #dc2626 100%)",
+          items: [{ id: "sb-1", page: "Meat & Braai", brand: "SPAR", img: "", name: "Fresh Veg & Braai Pack", unit: "Pack", was: 119.99, now: 89.99, pct: 25, compareKey: null }]
+        },
+        {
+          id: "tops-benoni", name: "TOPS Benoni", area: "Northmead, Benoni", validity: "R28 Delivery · 49 min",
+          deliveryFee: 28, etaMin: 49, distanceKm: 7.4, rating: 4.3, openNow: true, badge: "FESTIVE COOLERS",
+          maxDrop: 20, isCatalogue: false, categories: ["Festive", "Gifts"],
+          bg: "linear-gradient(135deg, #b91c1c 0%, #7f1d1d 100%)",
+          items: [{ id: "tb-1", page: "Drinks", brand: "SAVANNA", img: "", name: "Dry 6-Pack Cans", unit: "6 x 330ml", was: 119.99, now: 95.99, pct: 20, compareKey: null }]
+        },
+        {
+          id: "cityfuel-springs", name: "Cityfuel Springs", area: "Springs Central", validity: "R28 Delivery · 35 min",
+          deliveryFee: 28, etaMin: 35, distanceKm: 3.1, rating: 4.7, openNow: true, badge: "100+ ON SALE",
+          maxDrop: 22, isCatalogue: false, categories: ["Grocery", "Tech"],
+          bg: "linear-gradient(135deg, #0f172a 0%, #334155 100%)",
+          items: [{ id: "cf-1", page: "Meals", brand: "", img: "", name: "Roadtrip Snack & Energy Bundle", unit: "Bundle", was: 89.99, now: 69.99, pct: 22, compareKey: null }]
+        },
+        {
+          id: "butchers-bike-springs", name: "Butchers Bike Springs", area: "Springs East", validity: "R28 Delivery · 39 min",
+          deliveryFee: 28, etaMin: 39, distanceKm: 4.5, rating: 4.6, openNow: true, badge: "BUTCHER DROP",
+          maxDrop: 26, isCatalogue: false, categories: ["Grocery", "Festive"],
+          bg: "linear-gradient(135deg, #450a0a 0%, #9a3412 100%)",
+          items: [{ id: "bb-1", page: "Meat & Braai", brand: "", img: "", name: "Rump Steak Braai Pack 1kg", unit: "1kg", was: 189.99, now: 139.99, pct: 26, compareKey: null }]
+        },
+        {
+          id: "vape-hero-springs", name: "Vape Hero Springs", area: "Springs", validity: "R28 Delivery · 31 min",
+          deliveryFee: 28, etaMin: 31, distanceKm: 2.9, rating: 4.9, openNow: true, badge: "TOP RATED",
+          maxDrop: 18, isCatalogue: false, categories: ["Tech", "Gifts"],
+          bg: "linear-gradient(135deg, #111827 0%, #ef4444 100%)",
+          items: [{ id: "vh-1", page: "Home & Basics", brand: "", img: "", name: "Rechargeable Pod Kit", unit: "Each", was: 249.99, now: 204.99, pct: 18, compareKey: null }]
+        },
+        {
+          id: "rush-hour-beauty", name: "Rush Hour Beauty", area: "Benoni & Springs", validity: "R28 Delivery · 33 min",
+          deliveryFee: 28, etaMin: 33, distanceKm: 5.2, rating: 4.7, openNow: true, badge: "GLOW DROPS",
+          maxDrop: 25, isCatalogue: false, categories: ["Gifts", "Festive"],
+          bg: "linear-gradient(135deg, #7c2d12 0%, #db2777 100%)",
+          items: [{ id: "rh-1", page: "Home & Basics", brand: "", img: "", name: "Festive Body Mist & Lotion Duo", unit: "Duo set", was: 179.99, now: 134.99, pct: 25, compareKey: null }]
+        }
+      ];
+
+      const COMPARE_DEFS = [
+        { key: "chicken-per-kg", title: "Raw Chicken (Whole / Braai Pack)", unit: "Normalized per kg", basisLabel: "/kg", cat: "Meat & Braai" },
+        { key: "oil-2l", title: "Sunflower / Cooking Oil 2L", unit: "Normalized per L (2L bottle)", basisLabel: "/L", cat: "Pantry" },
+        { key: "sugar-per-kg", title: "White / Combo Sugar", unit: "Normalized per kg", basisLabel: "/kg", cat: "Pantry" },
+        { key: "maize-2-5kg", title: "Super Maize Meal 2.5kg", unit: "Normalized per kg (2.5kg bag)", basisLabel: "/kg", cat: "Pantry" },
+        { key: "cola-per-l", title: "Coca-Cola (Bottles)", unit: "Normalized per L", basisLabel: "/L", cat: "Drinks" },
+        { key: "cheese-500g", title: "Cheddar Cheese 500g", unit: "Normalized per kg (500g block)", basisLabel: "/kg", cat: "Dairy & Eggs" },
+        { key: "dish-liquid", title: "Sunlight Dishwashing Liquid 750ml", unit: "Normalized per 750ml bottle", basisLabel: "/750ml", cat: "Home & Basics" },
+        { key: "spur-combo", title: "Rib & Burger Combo", unit: "Per combo", basisLabel: "/combo", cat: "Meals" }
+      ];
+
+      const defaultState = () => ({
+        locationIdx: 0,
+        category: null,
+        itemCat: "All",
+        searchQuery: "",
+        compareMode: false,
+        autoLowest: false,
+        openNowOnly: false,
+        rating45Only: false,
+        freeDeliveryOnly: false,
+        offersOnly: false,
+        under30MinOnly: false,
+        under100Only: false,
+        drop30Only: false,
+        catalogueOnly: false,
+        sortBy: "recommended",
+        fulfillment: "Delivery",
+        riderTip: 0,
+        riderNote: "",
+        walletBalance: 45,
+        useWallet: false,
+        favorites: ["food-lovers", "shoprite"],
+        cart: [],
+        orders: [],
+        activeOrder: null,
+        compareCat: "All",
+        compareQuery: "",
+        activeNav: "home",
+        profile: {
+          name: "Keamogetse Morare",
+          phone: "+27 82 000 0000",
+          email: "mpho@sapricedrop.co.za",
+          address: "6 Laingsberg Rd, Modder East, Springs",
+          password: "••••••••"
+        },
+        settings: {
+          notifications: true,
+          xtraPlus: false
+        }
+      });
+
+      const state = defaultState();
+      let STORES = BASE_STORES.map((s) => ({ ...s, items: s.items.map((i) => ({ ...i })) }));
+      let syncChannel = null;
+      let syncTimer = null;
+      let syncInitialized = false;
+      let storageListenerBound = false;
+      let routeStartTimer = null;
+      let driverTimer = null;
+      let drawerType = null;
+      let drawerStoreId = "food-lovers";
+      let drawerStorePage = "All";
+      let drawerStoreQuery = "";
+      let drawerGlobalQuery = "";
+
+      const el = (id) => document.getElementById(id);
+
+      function renderBrandBox(item, storeName) {
+        const label = getBrandLabel(item, storeName);
+        const safeLabel = escapeHtml(label);
+        const imgUrl = item && typeof item.img === "string" ? item.img.trim() : "";
+        if (!imgUrl) {
+          return `<div class="cmp-brand">${safeLabel}</div>`;
+        }
+        return `
+          <div class="cmp-brand">
+            <img src="${escapeHtml(imgUrl)}" alt="${safeLabel}"
+                 onerror="const box=this.parentElement;this.remove();if(box){box.textContent=${JSON.stringify(label)};}" />
+          </div>
+        `;
+      }
+
+      function syncTopbarOffset() {
+        const topbar = el("topbar");
+        if (!topbar) return;
+        const height = Math.ceil(topbar.getBoundingClientRect().height);
+        document.documentElement.style.setProperty("--topbar-height", height + "px");
+      }
+
+      function applyRemoteCatalog(remoteStores) {
+        if (!Array.isArray(remoteStores) || !remoteStores.length) return;
+        const byId = new Map(remoteStores.filter((s) => s && s.id).map((s) => [s.id, s]));
+        STORES = BASE_STORES.map((base) => {
+          const r = byId.get(base.id);
+          if (!r) return { ...base, items: base.items.map((i) => ({ ...i })) };
+          return {
+            ...base,
+            name: r.name ?? base.name,
+            area: r.area ?? base.area,
+            validity: r.validity ?? base.validity,
+            deliveryFee: typeof r.deliveryFee === "number" ? r.deliveryFee : base.deliveryFee,
+            etaMin: typeof r.etaMin === "number" ? r.etaMin : base.etaMin,
+            openNow: typeof r.openNow === "boolean" ? r.openNow : base.openNow,
+            badge: r.badge ?? base.badge,
+            items: Array.isArray(r.items) && r.items.length ? r.items.map((i) => ({ ...i })) : base.items.map((i) => ({ ...i }))
+          };
+        });
+      }
+
+      async function pollQuietFeed() {
+        try {
+          const params = new URLSearchParams(window.location.search);
+          const feedUrl = params.get("feed");
+          if (!feedUrl) return;
+          const res = await fetch(feedUrl, { cache: "no-store" });
+          if (!res.ok) return;
+          const data = await res.json();
+          const list = Array.isArray(data) ? data : data.stores;
+          if (Array.isArray(list)) {
+            applyRemoteCatalog(list);
+            renderCompareSection();
+            renderStores();
+            if (drawerType === "store") renderDrawer();
+            try {
+              if (syncChannel) syncChannel.postMessage({ stores: list, ts: Date.now() });
+            } catch (_) {}
+          }
+        } catch (_) {}
+      }
+
+      function initQuietRealtimeSync() {
+        if (syncInitialized) return;
+        syncInitialized = true;
+
+        try {
+          if ("BroadcastChannel" in window && !syncChannel) {
+            syncChannel = new BroadcastChannel(CHANNEL_NAME);
+            syncChannel.onmessage = (ev) => {
+              const stores = ev && ev.data && ev.data.stores;
+              if (Array.isArray(stores)) {
+                applyRemoteCatalog(stores);
+                renderCompareSection();
+                renderStores();
+                if (drawerType === "store") renderDrawer();
+              }
+            };
+          }
+        } catch (_) {}
+
+        if (!storageListenerBound) {
+          storageListenerBound = true;
+          window.addEventListener("storage", (e) => {
+            if (e.key === STORAGE_KEY && e.newValue) {
+              loadState();
+              updateBadges();
+              renderLocation();
+              renderItemCats();
+              syncFilterChips();
+              renderCompareSection();
+              renderStores();
+            }
+          });
+        }
+
+        const params = new URLSearchParams(window.location.search);
+        if (params.get("feed")) {
+          pollQuietFeed();
+          if (syncTimer) clearInterval(syncTimer);
+          syncTimer = setInterval(pollQuietFeed, 60000);
+        }
+      }
+
+      function stopRouteAnimation() {
+        if (routeStartTimer !== null) { clearTimeout(routeStartTimer); routeStartTimer = null; }
+        if (driverTimer !== null) { clearInterval(driverTimer); driverTimer = null; }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            locationIdx: state.locationIdx,
+            itemCat: state.itemCat,
+            autoLowest: state.autoLowest,
+            fulfillment: state.fulfillment,
+            walletBalance: state.walletBalance,
+            useWallet: state.useWallet,
+            favorites: state.favorites,
+            cart: state.cart,
+            orders: state.orders,
+            activeOrder: state.activeOrder,
+            profile: state.profile,
+            settings: state.settings
+          }));
+        } catch (_) {}
+      }
+
+      function loadState() {
+        try {
+          const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+          if (!raw) return;
+          if (typeof raw.locationIdx === "number" && LOCATIONS[raw.locationIdx]) state.locationIdx = raw.locationIdx;
+          if (typeof raw.itemCat === "string" && ITEM_CATS.includes(raw.itemCat)) {
+            state.itemCat = raw.itemCat;
+            drawerStorePage = raw.itemCat;
+          }
+          if (typeof raw.autoLowest === "boolean") state.autoLowest = raw.autoLowest;
+          if (raw.fulfillment) state.fulfillment = raw.fulfillment;
+          if (typeof raw.walletBalance === "number") state.walletBalance = raw.walletBalance;
+          if (typeof raw.useWallet === "boolean") state.useWallet = raw.useWallet;
+          if (Array.isArray(raw.favorites)) state.favorites = raw.favorites;
+          if (Array.isArray(raw.cart)) state.cart = raw.cart;
+          if (Array.isArray(raw.orders)) state.orders = raw.orders;
+          if (raw.activeOrder) state.activeOrder = raw.activeOrder;
+          if (raw.profile) state.profile = { ...state.profile, ...raw.profile };
+          if (raw.settings) state.settings = { ...state.settings, ...raw.settings };
+        } catch (_) {}
+      }
+
+      function showToast(msg) {
+        const t = el("toast");
+        t.textContent = msg;
+        t.classList.add("show");
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => t.classList.remove("show"), 2200);
+      }
+
+      function addToCart(storeId, itemId) {
+        const store = STORES.find((s) => s.id === storeId);
+        if (!store) return;
+        const item = store.items.find((i) => i.id === itemId);
+        if (!item) return;
+        const label = formatItemTitle(item);
+        const existing = state.cart.find((c) => c.id === item.id && c.storeId === store.id);
+        if (existing) existing.qty += 1;
+        else state.cart.push({ id: item.id, storeId: store.id, storeName: store.name, name: label, price: item.now, qty: 1 });
+        saveState();
+        updateBadges();
+        showToast("Added " + label + " (" + store.name + ")");
+      }
+
+      function updateBadges() {
+        const qty = state.cart.reduce((sum, c) => sum + c.qty, 0);
+        el("cartCountBadge").textContent = String(qty);
+        el("orderDot").classList.toggle("active", Boolean(state.activeOrder));
+      }
+
+      function buildComparisonGroups() {
+        return COMPARE_DEFS.map((def) => {
+          const offers = [];
+          STORES.forEach((store) => {
+            store.items.forEach((item) => {
+              if (item.compareKey !== def.key) return;
+              const qty = Number(item.normQty) > 0 ? Number(item.normQty) : 1;
+              const normalizedPrice = item.now / qty;
+              offers.push({
+                storeId: store.id, storeName: store.name, validity: store.validity,
+                itemId: item.id, item, itemName: formatItemTitle(item),
+                unit: item.unit, was: item.was, now: item.now,
+                normQty: qty, normPrice: normalizedPrice, basisLabel: def.basisLabel
+              });
+            });
+          });
+          offers.sort((a, b) => a.normPrice - b.normPrice);
+          const lowest = offers[0] || null;
+          const highest = offers[offers.length - 1] || null;
+          const savings = lowest && highest ? Math.max(0, highest.normPrice - lowest.normPrice) : 0;
+          return { ...def, offers, lowest, savings };
+        }).filter((g) => g.offers.length >= 2);
+      }
+
+      function itemMatchesCat(item, cat) {
+        if (!cat || cat === "All") return true;
+        if (item.page === cat) return true;
+        const n = `${item.brand || ""} ${item.name || ""} ${item.page || ""} ${item.unit || ""}`.toLowerCase();
+        if (cat === "Meat & Braai") return ["chicken", "rib", "burger", "steak", "braai", "butcher", "rump", "meat"].some((k) => n.includes(k));
+        if (cat === "Pantry") return ["oil", "sugar", "maize", "meal", "oats", "porridge", "pantry", "bulk"].some((k) => n.includes(k));
+        if (cat === "Bakery") return ["bread", "bun", "roll", "sourdough", "cake", "bakery", "flour"].some((k) => n.includes(k));
+        if (cat === "Drinks") return ["cola", "coke", "drink", "juice", "savanna", "jug", "cooler"].some((k) => n.includes(k));
+        if (cat === "Dairy & Eggs") return ["cheese", "cream", "cheddar", "dairy", "milk", "egg"].some((k) => n.includes(k));
+        if (cat === "Home & Basics") return ["sunlight", "dish", "bleach", "domestos", "home", "lotion", "mist", "pod"].some((k) => n.includes(k));
+        if (cat === "Meals") return ["combo", "meal", "chips", "pizza", "bundle"].some((k) => n.includes(k));
+        return true;
+      }
+
+      function getDealBadge(item) {
+        const was = Number(item && item.was);
+        const now = Number(item && item.now);
+        if (!Number.isFinite(was) || !Number.isFinite(now) || was <= 0 || now >= was) return { text: "", cls: "" };
+        const off = Math.round((1 - now / was) * 100);
+        if (off >= 40) return { text: "MUSTHAVE -" + off + "%", cls: "badge-must" };
+        if (off >= 25) return { text: "BUY -" + off + "%", cls: "badge-buy" };
+        if (off >= 10) return { text: "COMPARE -" + off + "%", cls: "badge-compare" };
+        if (off > 0) return { text: "DOUBT -" + off + "%", cls: "badge-doubt" };
+        return { text: "", cls: "" };
+      }
+
+      function renderDealBadgeHtml(item) {
+        const b = getDealBadge(item);
+        return b.text ? `<span class="deal-badge ${b.cls}">${escapeHtml(b.text)}</span>` : "";
+      }
+
+      function getFilteredStores() {
+        const compareKeysInMulti = new Set(buildComparisonGroups().map((g) => g.key));
+        const q = (state.searchQuery || drawerGlobalQuery || "").trim().toLowerCase();
+        const list = STORES.filter((s) => {
+          if (state.category && !s.categories.includes(state.category)) return false;
+          if (state.itemCat !== "All" && !s.items.some((i) => itemMatchesCat(i, state.itemCat))) return false;
+          if (q && !s.name.toLowerCase().includes(q) && !s.area.toLowerCase().includes(q) &&
+              !s.items.some((i) => formatItemTitle(i).toLowerCase().includes(q) || (i.page && i.page.toLowerCase().includes(q)))) return false;
+          if (state.openNowOnly && !s.openNow) return false;
+          if (state.rating45Only && s.rating < 4.5) return false;
+          if (state.freeDeliveryOnly && !(s.deliveryFee === 0 || state.settings.xtraPlus)) return false;
+          if (state.catalogueOnly && !s.isCatalogue) return false;
+          if (state.under30MinOnly && s.etaMin > 30) return false;
+          if (state.offersOnly && s.maxDrop < 25) return false;
+          if (state.drop30Only && s.maxDrop < 30) return false;
+          if (state.under100Only && !s.items.some((i) => i.now <= 100)) return false;
+          if (state.compareMode && !s.items.some((i) => i.compareKey && compareKeysInMulti.has(i.compareKey))) return false;
+          return true;
+        });
+
+        const sorters = {
+          fastest: (a, b) => a.etaMin - b.etaMin,
+          "lowest-fee": (a, b) => (state.settings.xtraPlus ? 0 : a.deliveryFee) - (state.settings.xtraPlus ? 0 : b.deliveryFee),
+          "biggest-drop": (a, b) => b.maxDrop - a.maxDrop,
+          closest: (a, b) => a.distanceKm - b.distanceKm
+        };
+        if (sorters[state.sortBy]) list.sort(sorters[state.sortBy]);
+        return list;
+      }
+
+      function renderLocation() {
+        const loc = LOCATIONS[state.locationIdx] || LOCATIONS[0];
+        el("locationLabel").textContent = loc.label;
+        el("locationSub").textContent = loc.sub;
+        syncTopbarOffset();
+      }
+
+      function renderCategories() {
+        el("categoryStrip").innerHTML = CATEGORIES.map((c) => `
+          <button type="button" class="cat-btn ${state.category === c.id ? "active" : ""}" data-cat="${c.id}">
+            <span>${c.label}</span>
+          </button>
+        `).join("");
+      }
+
+      function renderItemCats() {
+        el("itemCatRow").innerHTML = ITEM_CATS.map((c) => `
+          <button type="button" class="chip ${state.itemCat === c ? "active" : ""}" data-item-cat="${escapeHtml(c)}">${escapeHtml(c)}</button>
+        `).join("");
+      }
+
+      function renderCompareCategories() {
+        const cats = ["All", "Meat & Braai", "Pantry", "Drinks", "Dairy & Eggs", "Home & Basics", "Meals"];
+        el("compareCategoryChips").innerHTML = cats.map((c) => `
+          <button type="button" class="mini-chip ${state.compareCat === c ? "active" : ""}" data-cmp-cat="${c}">${c}</button>
+        `).join("");
+      }
+
+      function renderCompareSection() {
+        el("autoLowestToggle").checked = Boolean(state.autoLowest);
+        const groups = buildComparisonGroups();
+        const q = state.compareQuery.trim().toLowerCase();
+        const filtered = groups.filter((g) => {
+          const catOk = state.compareCat === "All" || g.cat === state.compareCat;
+          const qOk = !q || g.title.toLowerCase().includes(q) || g.offers.some((o) => o.storeName.toLowerCase().includes(q) || o.itemName.toLowerCase().includes(q));
+          return catOk && qOk;
+        });
+
+        el("compareSection").classList.toggle("highlighted", state.compareMode);
+        el("compareStatusSub").textContent = state.autoLowest
+          ? "Auto-pick Lowest Price ON · Ranked by normalized unit price"
+          : "Side-by-side normalized ZAR prices · Tap Add on whichever store you choose";
+
+        if (!filtered.length) {
+          el("compareCards").innerHTML = `<div class="cmp-card"><div class="cmp-unit">No matching multi-store goods for "${escapeHtml(state.compareQuery)}".</div></div>`;
+          return;
+        }
+
+        el("compareCards").innerHTML = filtered.map((g) => {
+          const best = g.lowest;
+          const waText = encodeURIComponent(
+            "SA PriceDrop — " + g.title + ": Lowest is " + zar(best.normPrice) + g.basisLabel + " at " + best.storeName + " (Save " + zar(g.savings) + g.basisLabel + ")"
+          );
+
+          const rowsHtml = g.offers.map((o, idx) => {
+            const isLowest = idx === 0;
+            const highlightClass = state.autoLowest && isLowest ? "lowest" : "";
+            return `
+              <div class="cmp-row ${highlightClass}">
+                ${renderBrandBox(o.item, o.storeName)}
+                <div class="cmp-mid">
+                  <div class="cmp-store">${state.autoLowest && isLowest ? "Lowest · " : ""}${escapeHtml(o.storeName)}</div>
+                  <div class="cmp-name">${escapeHtml(o.itemName)}</div>
+                  <div class="cmp-pack">${escapeHtml(o.unit)}</div>
+                </div>
+                <div class="cmp-right">
+                  <div class="cmp-perkg">${zar(o.normPrice)}${escapeHtml(g.basisLabel)}</div>
+                  <div class="cmp-packprice">Pack: ${zar(o.now)}</div>
+                  <div class="cmp-old">${zar(o.was)}</div>
+                  <button type="button" class="cmp-add" data-add="${o.storeId}:${o.itemId}">+ Add</button>
+                </div>
+              </div>
+            `;
+          }).join("");
+
+          const actionsHtml = state.autoLowest
+            ? `
+              <button type="button" class="btn-dark" data-add="${best.storeId}:${best.itemId}">Add lowest (${best.storeName} · ${zar(best.normPrice)}${escapeHtml(g.basisLabel)})</button>
+              <a class="btn-wa" href="https://wa.me/?text=${waText}" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+            `
+            : `<a class="btn-wa" style="flex:1" href="https://wa.me/?text=${waText}" target="_blank" rel="noopener noreferrer">Share comparison on WhatsApp</a>`;
+
+          return `
+            <article class="cmp-card">
+              <div class="cmp-top">
+                <div>
+                  <h3 class="cmp-title">${escapeHtml(g.title)}</h3>
+                  <div class="cmp-unit">${escapeHtml(g.unit)} · ${g.offers.length} stores</div>
+                </div>
+                ${state.autoLowest
+                  ? `<span class="badge-best">Lowest: ${escapeHtml(best.storeName)} · Save ${zar(g.savings)}${escapeHtml(g.basisLabel)}</span>`
+                  : `<span class="cmp-unit">Spread: ${zar(g.savings)}${escapeHtml(g.basisLabel)}</span>`}
+              </div>
+              <div class="cmp-rows">${rowsHtml}</div>
+              <div class="cmp-actions">${actionsHtml}</div>
+            </article>
+          `;
+        }).join("");
+      }
+
+      function renderStores() {
+        const list = getFilteredStores();
+        const cardsSource = list.length ? list : STORES;
+        const activeItemCat = state.itemCat !== "All" ? state.itemCat : null;
+
+        el("storeCarousel").innerHTML = cardsSource.map((s) => {
+          const fee = state.settings.xtraPlus ? 0 : s.deliveryFee;
+          const isFav = state.favorites.includes(s.id);
+          const matchingItems = activeItemCat ? s.items.filter((i) => itemMatchesCat(i, activeItemCat)) : s.items;
+          const topDeal = matchingItems.reduce((best, cur) => {
+            const curOff = cur.was ? (1 - cur.now / cur.was) : 0;
+            const bestOff = best && best.was ? (1 - best.now / best.was) : -1;
+            return curOff > bestOff ? cur : best;
+          }, null);
+          const preview = matchingItems.slice(0, 2).map((i) => `${formatItemTitle(i)} (${zar(i.now)})`).join(" · ");
+          return `
+            <article class="store-card">
+              <div class="store-banner" style="background:${s.bg}">
+                <span class="store-tag">${escapeHtml(s.badge)}</span>
+                <div>
+                  <div class="store-banner-title">${escapeHtml(s.name)}</div>
+                  <div class="store-banner-sub">${escapeHtml(s.area)} · ${s.distanceKm} km · ${s.etaMin} min</div>
+                </div>
+              </div>
+              <div class="store-body">
+                <div class="store-name-row">
+                  <h3 class="store-name">${escapeHtml(s.name)}</h3>
+                  <div style="display:flex;align-items:center;gap:6px">
+                    <span class="delivery-meta">★ ${s.rating}</span>
+                    <button type="button" class="fav-btn ${isFav ? "active" : ""}" data-fav="${s.id}">${isFav ? "♥" : "♡"}</button>
+                  </div>
+                </div>
+                ${topDeal ? `<div>${renderDealBadgeHtml(topDeal)}</div>` : ""}
+                <div class="delivery-meta">${fee === 0 ? "FREE Delivery" : zar(fee) + " Fee"} · ${s.etaMin} min · ${s.distanceKm} km</div>
+                <div class="store-preview">${escapeHtml(preview)}</div>
+                <div class="store-cta-row">
+                  <button type="button" class="btn-dark" data-open-store="${s.id}">Browse Catalogue</button>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join("");
+
+        const q = (state.searchQuery || drawerGlobalQuery || "").trim();
+        el("feedTitle").textContent = activeItemCat
+          ? "All Stores & Specials · " + activeItemCat + " (" + list.length + ")"
+          : q
+            ? `Matching Stores & Specials for "${q}" (${list.length})`
+            : "All Stores & Specials (" + list.length + ")";
+
+        el("storeFeed").innerHTML = list.length ? list.map((s) => {
+          const fee = state.settings.xtraPlus ? 0 : s.deliveryFee;
+          const isFav = state.favorites.includes(s.id);
+          const matchingItems = activeItemCat ? s.items.filter((i) => itemMatchesCat(i, activeItemCat)) : s.items;
+          const qMatches = q ? matchingItems.filter((i) => formatItemTitle(i).toLowerCase().includes(q.toLowerCase())) : matchingItems;
+          const bestItem = (qMatches.length ? qMatches : matchingItems).reduce((best, cur) => {
+            const curOff = cur.was ? (1 - cur.now / cur.was) : 0;
+            const bestOff = best && best.was ? (1 - best.now / best.was) : -1;
+            return curOff > bestOff ? cur : best;
+          }, null);
+          const matchLine = q
+            ? (qMatches.length
+                ? `${qMatches.length} item match${qMatches.length === 1 ? "" : "es"}: ${qMatches.slice(0, 2).map((i) => formatItemTitle(i) + " (" + zar(i.now) + ")").join(", ")}`
+                : `Store match · ${s.items.length} specials`)
+            : activeItemCat
+              ? `${matchingItems.length} ${activeItemCat} match${matchingItems.length === 1 ? "" : "es"}: ${matchingItems.slice(0, 2).map((i) => formatItemTitle(i)).join(", ")}`
+              : `${s.items.length} specials · Up to ${s.maxDrop}% drop`;
+          return `
+            <div class="cat-card">
+              <div class="cat-badge" style="background:${s.bg}">${escapeHtml(s.name.split(" ")[0])}</div>
+              <div style="min-width:0;flex:1">
+                <div style="font-weight:850;font-size:14.5px">${escapeHtml(s.name)} ${s.openNow ? "" : "· Closed"}</div>
+                <div style="font-size:11.5px;color:var(--subtext)">${fee === 0 ? "FREE Delivery" : zar(fee) + " Fee"} · ${s.etaMin} min · ${s.distanceKm} km · ★ ${s.rating}</div>
+                <div style="font-size:11.5px;color:#333;margin-top:2px">${escapeHtml(matchLine)}</div>
+                ${bestItem ? renderDealBadgeHtml(bestItem) : ""}
+              </div>
+              <button type="button" class="fav-btn ${isFav ? "active" : ""}" data-fav="${s.id}">${isFav ? "♥" : "♡"}</button>
+              <button type="button" class="btn-dark" style="flex:0 0 auto;padding:0 12px" data-open-store="${s.id}">Open</button>
+            </div>
+          `;
+        }).join("") : `<div class="cat-card"><div class="cmp-unit">No stores match the current filter. Tap Reset.</div></div>`;
+      }
+
+      function syncFilterChips() {
+        el("chipCompareSameGood").classList.toggle("active", state.compareMode);
+        el("chipOpenNow").classList.toggle("active", state.openNowOnly);
+        el("chipRating45").classList.toggle("active", state.rating45Only);
+        el("chipFreeDelivery").classList.toggle("active", state.freeDeliveryOnly);
+        el("chipOffers").classList.toggle("active", state.offersOnly);
+        el("chipDrop30").classList.toggle("active", state.drop30Only);
+        el("chipUnder100").classList.toggle("active", state.under100Only);
+        el("chipCatalogues").classList.toggle("active", state.catalogueOnly);
+        el("chipUnder30Min").classList.toggle("active", state.under30MinOnly);
+
+        const anyFilter = state.compareMode || state.openNowOnly || state.rating45Only || state.freeDeliveryOnly ||
+          state.offersOnly || state.drop30Only || state.under100Only || state.catalogueOnly || state.under30MinOnly ||
+          Boolean(state.category) || state.itemCat !== "All" || Boolean((state.searchQuery || "").trim()) || state.sortBy !== "recommended";
+        el("chipReset").style.display = anyFilter ? "inline-flex" : "none";
+      }
+
+      function setActiveNav(nav) {
+        state.activeNav = nav;
+        document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.nav === nav));
+      }
+
+      function ensureDemoOrder(fromBasket = false) {
+        if (state.activeOrder && !fromBasket) return state.activeOrder;
+        const storeIds = fromBasket
+          ? Array.from(new Set(state.cart.map((c) => c.storeId)))
+          : ["sixty60", "food-lovers"];
+        const effectiveIds = storeIds.length ? storeIds : ["sixty60", "food-lovers"];
+        const stops = effectiveIds.map((sid, i) => {
+          const s = STORES.find((x) => x.id === sid);
+          return {
+            no: i + 1,
+            store: s ? s.name : sid,
+            area: s ? s.area : "",
+            status: i === 0 ? "done" : (i === 1 ? "current" : "next")
+          };
+        });
+        stops.push({
+          no: stops.length + 1,
+          store: "Delivering to YOU",
+          area: state.profile.address || "6 Laingsberg Rd, Modder East",
+          status: "next"
+        });
+        state.activeOrder = {
+          id: state.activeOrder ? state.activeOrder.id : "SPD-" + Math.floor(1000 + Math.random() * 9000),
+          driver: { name: "Thabo Mokoena", bike: "2022 Big Boy Powerflite" },
+          pin: state.activeOrder ? state.activeOrder.pin : String(Math.floor(1000 + Math.random() * 9000)),
+          stops
+        };
+        saveState();
+        updateBadges();
+        return state.activeOrder;
+      }
+
+      function groupCart() {
+        const map = new Map();
+        state.cart.forEach((c) => {
+          const store = STORES.find((s) => s.id === c.storeId) || STORES[0];
+          if (!map.has(store.id)) {
+            map.set(store.id, {
+              store,
+              items: [],
+              subtotal: 0,
+              fee: state.fulfillment === "Delivery" ? (state.settings.xtraPlus ? 0 : store.deliveryFee) : 0
+            });
+          }
+          const g = map.get(store.id);
+          g.items.push(c);
+          g.subtotal += c.price * c.qty;
+        });
+        return Array.from(map.values());
+      }
+
+      function renderGlobalSearchResults() {
+        const container = el("globalSearchResults");
+        if (!container) return;
+        const term = drawerGlobalQuery.trim().toLowerCase();
+        const hits = [];
+        STORES.forEach((s) => s.items.forEach((i) => {
+          const title = formatItemTitle(i);
+          if (!term || title.toLowerCase().includes(term) || s.name.toLowerCase().includes(term) || (i.page && i.page.toLowerCase().includes(term))) {
+            hits.push({ store: s, item: i, title });
+          }
+        }));
+        container.innerHTML = hits.slice(0, 30).map((h) => `
+          <div class="cmp-row">
+            ${renderBrandBox(h.item, h.store.name)}
+            <div class="cmp-mid">
+              <div class="cmp-store">${escapeHtml(h.store.name)}</div>
+              <div class="cmp-name">${escapeHtml(h.title)}</div>
+              <div class="cmp-pack">${escapeHtml(h.item.unit)} · ${escapeHtml(h.store.validity)}</div>
+              ${renderDealBadgeHtml(h.item)}
+            </div>
+            <div class="cmp-right">
+              <div class="cmp-perkg">${zar(h.item.now)}</div>
+              <div class="cmp-old">${zar(h.item.was)}</div>
+              <button type="button" class="cmp-add" data-add="${h.store.id}:${h.item.id}">+ Add</button>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      function renderDrawer() {
+        const body = el("drawerBody");
+        if (!drawerType) return;
+
+        if (drawerType === "location") {
+          el("drawerTitle").textContent = "Select Delivery Location";
+          body.innerHTML = LOCATIONS.map((loc, idx) => `
+            <button type="button" class="cmp-row ${idx === state.locationIdx ? "lowest" : ""}" style="width:100%;border:0;cursor:pointer;text-align:left" data-loc="${idx}">
+              <div>
+                <div class="cmp-store">${escapeHtml(loc.label)}</div>
+                <div class="cmp-meta">${escapeHtml(loc.sub)}</div>
+              </div>
+              <span>${idx === state.locationIdx ? "✓" : ""}</span>
+            </button>
+          `).join("");
+          return;
+        }
+
+        if (drawerType === "alerts") {
+          el("drawerTitle").textContent = "Price-Drop Alerts";
+          body.innerHTML = `
+            <div class="cmp-row lowest"><div><div class="cmp-store">Food Lover's Market Flyer Live</div><div class="cmp-meta">Valid 13 Dec – 20 Dec · Sunlight 2 for R60</div></div></div>
+            <div class="cmp-row"><div><div class="cmp-store">Boxer Punch Deal: Oil 2L</div><div class="cmp-meta">R 51,99 at Daveyton &amp; Springs (-34%)</div></div></div>
+            <div class="cmp-row"><div><div class="cmp-store">Modder East Covered</div><div class="cmp-meta">6 Laingsberg Rd routed via East Rand Rider Pool</div></div></div>
+          `;
+          return;
+        }
+
+        if (drawerType === "matrix") {
+          const groups = buildComparisonGroups();
+          el("drawerTitle").textContent = "Same-Good Price Matrix";
+          body.innerHTML = groups.map((g) => `
+            <div class="cmp-card">
+              <div class="cmp-top">
+                <div><h4 class="cmp-title">${escapeHtml(g.title)}</h4><div class="cmp-unit">${escapeHtml(g.cat)} · ${escapeHtml(g.unit)}</div></div>
+                ${state.autoLowest ? `<span class="badge-best">Lowest: ${escapeHtml(g.lowest.storeName)} ${zar(g.lowest.normPrice)}${escapeHtml(g.basisLabel)}</span>` : `<span class="cmp-unit">You choose</span>`}
+              </div>
+              <div class="cmp-rows">
+                ${g.offers.map((o, i) => `
+                  <div class="cmp-row ${state.autoLowest && i === 0 ? "lowest" : ""}">
+                    ${renderBrandBox(o.item, o.storeName)}
+                    <div class="cmp-mid">
+                      <div class="cmp-store">${state.autoLowest && i === 0 ? "Lowest · " : ""}${escapeHtml(o.storeName)}</div>
+                      <div class="cmp-name">${escapeHtml(o.itemName)}</div>
+                      <div class="cmp-pack">${escapeHtml(o.unit)}</div>
+                    </div>
+                    <div class="cmp-right">
+                      <div class="cmp-perkg">${zar(o.normPrice)}${escapeHtml(g.basisLabel)}</div>
+                      <div class="cmp-packprice">Pack: ${zar(o.now)}</div>
+                      <div class="cmp-old">${zar(o.was)}</div>
+                      <button type="button" class="cmp-add" data-add="${o.storeId}:${o.itemId}">+ Add</button>
+                    </div>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          `).join("");
+          return;
+        }
+
+        if (drawerType === "search") {
+          el("drawerTitle").textContent = "Search Stores & Catalogues";
+          body.innerHTML = `
+            <input type="search" class="input-control" id="globalSearchInput" placeholder="Search SUNLIGHT, CLOVER, oil, sugar, Spur, Boxer, Shoprite..." value="${escapeHtml(drawerGlobalQuery)}" />
+            <div id="globalSearchResults" style="display:flex;flex-direction:column;gap:8px"></div>
+          `;
+          renderGlobalSearchResults();
+          return;
+        }
+
+        if (drawerType === "store") {
+          const store = STORES.find((s) => s.id === drawerStoreId) || STORES[0];
+          const items = store.items.filter((i) =>
+            (drawerStorePage === "All" || itemMatchesCat(i, drawerStorePage)) &&
+            (!drawerStoreQuery.trim() || formatItemTitle(i).toLowerCase().includes(drawerStoreQuery.trim().toLowerCase()))
+          );
+          el("drawerTitle").textContent = store.name + " Catalogue";
+          body.innerHTML = `
+            <div class="cmp-meta">${escapeHtml(store.area)} · ${escapeHtml(store.validity)} · ${store.distanceKm} km · ${store.etaMin} min</div>
+            <input type="search" class="input-control" id="drawerStoreSearch" placeholder="Search inside ${escapeHtml(store.name)}..." value="${escapeHtml(drawerStoreQuery)}" />
+            <div class="compare-cats no-scrollbar">
+              ${ITEM_CATS.map((p) => `<button type="button" class="mini-chip ${p === drawerStorePage ? "active" : ""}" data-store-page="${escapeHtml(p)}">${escapeHtml(p)}</button>`).join("")}
+            </div>
+            ${items.length ? items.map((i) => `
+              <div class="cmp-row">
+                ${renderBrandBox(i, store.name)}
+                <div class="cmp-mid">
+                  <div class="cmp-store">${escapeHtml(formatItemTitle(i))}</div>
+                  <div class="cmp-name">${escapeHtml(getBrandLabel(i, store.name))} · ${escapeHtml(i.page)}</div>
+                  <div class="cmp-pack">${escapeHtml(i.unit)} · -${i.pct}%</div>
+                  ${renderDealBadgeHtml(i)}
+                </div>
+                <div class="cmp-right">
+                  <div class="cmp-perkg">${zar(i.now)}</div>
+                  <div class="cmp-old">${zar(i.was)}</div>
+                  <button type="button" class="cmp-add" data-add="${store.id}:${i.id}">+ Add</button>
+                </div>
+              </div>
+            `).join("") : `<div class="cmp-unit">No ${escapeHtml(drawerStorePage)} items in ${escapeHtml(store.name)}. Tap All to see everything.</div>`}
+          `;
+          return;
+        }
+
+        if (drawerType === "basket") {
+          el("drawerTitle").textContent = "Multi-Store Basket & Checkout";
+          if (!state.cart.length) {
+            body.innerHTML = `
+              <div class="cmp-unit">Your basket is empty. Add specials from Compare or any store catalogue.</div>
+              <button type="button" class="btn-dark" id="openTrackingFromEmptyBtn">Preview Multi-Stop Live Track</button>
+            `;
+            return;
+          }
+          const groups = groupCart();
+          const subtotal = groups.reduce((s, g) => s + g.subtotal, 0);
+          const fees = groups.reduce((s, g) => s + g.fee, 0);
+          const walletDeduction = state.useWallet ? Math.min(state.walletBalance, subtotal + fees) : 0;
+          const total = Math.max(0, subtotal + fees + state.riderTip - walletDeduction);
+          const waText = encodeURIComponent(
+            "SA PriceDrop Multi-Store Order:\n" +
+            groups.map((g) => `[${g.store.name}] ` + g.items.map((c) => `${c.qty}x ${c.name} (${zar(c.price * c.qty)})`).join(", ")).join("\n") +
+            `\nAddress: ${state.profile.address}\nTotal: ${zar(total)}`
+          );
+
+          body.innerHTML = `
+            <div style="display:flex;gap:8px">
+              <button type="button" class="mini-chip ${state.fulfillment === "Delivery" ? "active" : ""}" id="modeDeliveryBtn" style="flex:1;height:34px">Delivery</button>
+              <button type="button" class="mini-chip ${state.fulfillment === "Pick-up" ? "active" : ""}" id="modePickupBtn" style="flex:1;height:34px">Pick-up (R 0,00)</button>
+            </div>
+            ${groups.map((g) => `
+              <div class="cmp-card">
+                <div class="cmp-top">
+                  <div><b class="cmp-store">${escapeHtml(g.store.name)}</b><div class="cmp-meta">${g.store.distanceKm} km · ${g.store.etaMin} min</div></div>
+                  <span class="badge-best">${g.fee === 0 ? "FREE Fee" : "Fee " + zar(g.fee)}</span>
+                </div>
+                <div class="cmp-rows">
+                  ${g.items.map((c) => `
+                    <div class="cmp-row">
+                      <div style="min-width:0;flex:1"><div class="cmp-store">${escapeHtml(c.name)}</div><div class="cmp-meta">${zar(c.price)} each</div></div>
+                      <div style="display:flex;align-items:center;gap:6px">
+                        <button type="button" class="mini-chip" data-qty="${g.store.id}:${c.id}:-1">-</button>
+                        <b style="font-size:12px">${c.qty}</b>
+                        <button type="button" class="mini-chip" data-qty="${g.store.id}:${c.id}:1">+</button>
+                      </div>
+                    </div>
+                  `).join("")}
+                </div>
+              </div>
+            `).join("")}
+            <label class="setting-row" style="cursor:pointer">
+              <span style="font-size:12.5px;font-weight:750">Use Wallet Credit (${zar(state.walletBalance)})</span>
+              <input type="checkbox" id="useWalletToggle" ${state.useWallet ? "checked" : ""} />
+            </label>
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+              <span class="cmp-meta">Rider tip:</span>
+              ${[0, 15, 30, 50].map((t) => `<button type="button" class="mini-chip ${state.riderTip === t ? "active" : ""}" data-tip="${t}">${t === 0 ? "No tip" : zar(t)}</button>`).join("")}
+            </div>
+            <input type="text" class="input-control" id="riderNoteInput" placeholder="Gate code or drop-off note..." value="${escapeHtml(state.riderNote)}" />
+            <div class="cmp-row"><span>Subtotal (${groups.length} stores)</span><span class="cmp-now">${zar(subtotal)}</span></div>
+            <div class="cmp-row"><span>Combined ${escapeHtml(state.fulfillment)} Fees</span><span class="cmp-now">${zar(fees)}</span></div>
+            ${walletDeduction > 0 ? `<div class="cmp-row lowest"><span>Wallet Credit</span><span class="cmp-now">-${zar(walletDeduction)}</span></div>` : ""}
+            <div style="display:flex;justify-content:space-between;font-weight:900;font-size:16px"><span>Total</span><span>${zar(total)}</span></div>
+            <div class="cmp-actions">
+              <button type="button" class="btn-dark" id="placeOrderBtn">Place Multi-Store Order</button>
+              <a class="btn-wa" href="https://wa.me/?text=${waText}" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+            </div>
+            <button type="button" class="link-btn" id="clearCartBtn" style="align-self:center">Clear Basket</button>
+          `;
+          return;
+        }
+
+        if (drawerType === "profile") {
+          el("drawerTitle").textContent = "Profile & Settings";
+          body.innerHTML = `
+            <div class="cmp-card">
+              <h4 class="cmp-title" style="margin-bottom:8px">Log In Details</h4>
+              <div class="form-grid">
+                <label class="form-label">Name <input type="text" class="input-control" id="profName" value="${escapeHtml(state.profile.name)}" /></label>
+                <label class="form-label">Phone <input type="tel" class="input-control" id="profPhone" value="${escapeHtml(state.profile.phone)}" /></label>
+                <label class="form-label">Email <input type="email" class="input-control" id="profEmail" value="${escapeHtml(state.profile.email)}" /></label>
+                <label class="form-label">Address <input type="text" class="input-control" id="profAddress" value="${escapeHtml(state.profile.address)}" /></label>
+                <label class="form-label">Password <input type="password" class="input-control" id="profPass" value="${escapeHtml(state.profile.password)}" /></label>
+                <button type="button" class="btn-dark" id="saveProfileBtn">Save Profile</button>
+              </div>
+            </div>
+            <div class="cmp-card">
+              <h4 class="cmp-title" style="margin-bottom:8px">App Settings</h4>
+              <div class="form-grid">
+                <button type="button" class="setting-row" id="profileLocationBtn" style="cursor:pointer;width:100%">
+                  <span style="font-size:12.5px;font-weight:750">Location: ${escapeHtml(LOCATIONS[state.locationIdx].label)}</span>
+                  <span class="cmp-meta">Change -&gt;</span>
+                </button>
+                <label class="setting-row" style="cursor:pointer">
+                  <span style="font-size:12.5px;font-weight:750">Notifications</span>
+                  <input type="checkbox" id="setNotifications" ${state.settings.notifications ? "checked" : ""} />
+                </label>
+                <label class="setting-row" style="cursor:pointer">
+                  <span style="font-size:12.5px;font-weight:750">Xtra Plus (Free Delivery Pass)</span>
+                  <input type="checkbox" id="setXtraPlus" ${state.settings.xtraPlus ? "checked" : ""} />
+                </label>
+                <div class="cmp-actions">
+                  <button type="button" class="btn-soft" id="clearDataBtn" style="flex:1">Clear Saved Data</button>
+                  <button type="button" class="btn-soft" id="logoutBtn" style="flex:1">Log Out</button>
+                </div>
+              </div>
+            </div>
+            <div class="cmp-card">
+              <div class="cmp-top">
+                <b class="cmp-store">Wallet: ${zar(state.walletBalance)}</b>
+                <button type="button" class="link-btn" id="openTrackingFromProfileBtn">Live Track -&gt;</button>
+              </div>
+              <div class="cmp-meta" style="margin-top:4px">Recent Orders: ${state.orders.length} · Saved Stores: ${state.favorites.length}</div>
+            </div>
+          `;
+          return;
+        }
+
+        if (drawerType === "tracking") {
+          stopRouteAnimation();
+          const order = state.activeOrder;
+          el("drawerTitle").textContent = "Live Tracking - " + (order ? order.id : "SPD-0000");
+          const stops = (order && Array.isArray(order.stops) && order.stops.length) ? order.stops : [
+            { no: 1, store: "Checkers Sixty60", area: "Springs & Benoni", status: "done" },
+            { no: 2, store: "Food Lover's Market", area: "Springsgate & Benoni", status: "current" },
+            { no: 3, store: "Delivering to YOU", area: state.profile.address || "6 Laingsberg Rd, Modder East", status: "next" }
+          ];
+          const allDone = stops.every((s) => s.status === "done");
+          const driverName = (order && order.driver && order.driver.name) || "Thabo Mokoena";
+          const pin = (order && order.pin) || "1234";
+          const pickupStops = stops.filter((s) => !String(s.store).includes("YOU"));
+          const stop1 = pickupStops[0] || { store: "Checkers" };
+          const stop2 = pickupStops[1] || { store: "Food Lover's" };
+          const customerStop = stops.find((s) => String(s.store).includes("YOU")) || { area: "Modder East" };
+
+          body.innerHTML = `
+            <div style="flex-shrink:0;min-height:246px;border:1px solid #e6e6ea;border-radius:16px;overflow:hidden;background:#e8f0e0">
+              <svg viewBox="0 0 360 230" style="width:100%;height:210px;display:block" preserveAspectRatio="xMidYMid meet" id="liveMapSvg">
+                <rect width="360" height="230" fill="#e8f0e0"/>
+                <rect x="15" y="15" width="100" height="55" rx="10" fill="#cfe3c0"/>
+                <rect x="135" y="15" width="90" height="55" rx="10" fill="#e5e5e5"/>
+                <rect x="245" y="90" width="100" height="55" rx="10" fill="#cfe3c0"/>
+                <rect x="15" y="165" width="100" height="45" rx="10" fill="#e5e5e5"/>
+                <path d="M0 90 H360 M0 155 H360 M125 0 V230 M235 0 V230" stroke="#ffffff" stroke-width="14"/>
+                <path d="M0 90 H360 M0 155 H360 M125 0 V230 M235 0 V230" stroke="#d9d9d9" stroke-width="1" stroke-dasharray="6 6"/>
+                <path id="routePath" d="M55 176 L125 155 L125 90 L235 90 L305 60" stroke="#0f7a3e" stroke-width="4" fill="none" stroke-linecap="round"/>
+                <g><circle cx="55" cy="176" r="13" fill="#0f7a3e" stroke="#fff" stroke-width="3"/><text x="55" y="181" text-anchor="middle" font-size="12" fill="#fff" font-weight="900">1</text></g>
+                <text x="55" y="204" text-anchor="middle" font-size="10" font-weight="800" fill="#111">${escapeHtml(stop1.store.split(" ")[0])}</text>
+                <g><circle cx="125" cy="90" r="13" fill="#b45309" stroke="#fff" stroke-width="3"/><text x="125" y="95" text-anchor="middle" font-size="12" fill="#fff" font-weight="900">2</text></g>
+                <text x="125" y="72" text-anchor="middle" font-size="10" font-weight="800" fill="#111">${escapeHtml(stop2.store.split(" ")[0])}</text>
+                <g><circle cx="305" cy="60" r="14" fill="#c62828" stroke="#fff" stroke-width="3"/><text x="305" y="66" text-anchor="middle" font-size="12" fill="#fff" font-weight="900">H</text></g>
+                <text x="305" y="34" text-anchor="middle" font-size="10" font-weight="800" fill="#111">YOU</text>
+                <text x="305" y="45" text-anchor="middle" font-size="8" fill="#5f6368">${escapeHtml(String(customerStop.area).split(",")[0])}</text>
+                <g id="driverDot" transform="translate(305,60)">
+                  <circle r="18" fill="#c62828" opacity="0.22"/>
+                  <circle r="13" fill="#111111" stroke="#ffffff" stroke-width="3"/>
+                  <text y="4" text-anchor="middle" font-size="8.5" fill="#fff" font-weight="900">RIDER</text>
+                </g>
+              </svg>
+              <div style="display:flex;justify-content:space-between;padding:9px 10px;font-size:11px;font-weight:700;background:#fff;border-top:1px solid #e6e6ea">
+                <span id="driverStatusText">Driver: ${escapeHtml(driverName)}</span>
+                <span id="driverEtaText" style="color:#0f7a3e">${allDone ? "Delivered" : "ETA 18 min"}</span>
+              </div>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:0;margin-top:10px">
+              ${stops.map((s) => {
+                const isCustomer = String(s.store).includes("YOU");
+                const borderColor = s.status === "done" ? "#0f7a3e" : s.status === "current" ? "#b45309" : "#e6e6ea";
+                const badgeBg = s.status === "done" ? "#0f7a3e" : s.status === "current" ? "#b45309" : "#eee";
+                const badgeColor = s.status === "next" ? "#111" : "#fff";
+                const label = s.status === "done" ? (isCustomer ? "DELIVERED" : "PICK UP COMPLETED")
+                  : s.status === "current" ? "PICKING UP NOW - NEXT PICK UP"
+                  : isCustomer ? "DELIVERING TO CUSTOMER" : "WAITING - NEXT PICK UP";
+                return `
+                  <div style="display:flex;gap:10px;padding:10px 0;border-left:3px solid ${borderColor};padding-left:12px">
+                    <div style="width:28px;height:28px;border-radius:50%;background:${badgeBg};color:${badgeColor};display:grid;place-items:center;font-weight:900;font-size:12px;flex-shrink:0">${s.status === "done" ? "✓" : s.no}</div>
+                    <div style="flex:1">
+                      <b style="font-size:13px">${escapeHtml(s.store)}</b>
+                      <div style="font-size:11px;color:#5f6368">${escapeHtml(s.area)}</div>
+                      <div style="font-size:11px;font-weight:800;color:${borderColor}">${label}</div>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+
+            <button type="button" class="btn-dark" id="nextStopBtn" style="height:44px;margin-top:8px">${allDone ? "Order Delivered" : "Mark Next Stop Complete ->"}</button>
+            <p style="font-size:11px;color:#5f6368;text-align:center">PIN: ${escapeHtml(pin)} · Show this PIN to driver</p>
+          `;
+
+          if (!allDone) {
+            routeStartTimer = setTimeout(() => {
+              routeStartTimer = null;
+              if (drawerType !== "tracking") return;
+              const dot = document.getElementById("driverDot");
+              const path = document.getElementById("routePath");
+              if (!dot || !path) return;
+              let p = 0;
+              const totalLen = path.getTotalLength();
+              driverTimer = setInterval(() => {
+                if (drawerType !== "tracking") { stopRouteAnimation(); return; }
+                p += 0.008;
+                if (p > 1) p = 0;
+                const pt = path.getPointAtLength(totalLen * p);
+                dot.setAttribute("transform", `translate(${pt.x},${pt.y})`);
+                const eta = document.getElementById("driverEtaText");
+                if (eta) eta.textContent = "ETA " + Math.max(1, Math.round(22 * (1 - p))) + " min";
+              }, 100);
+            }, 100);
+          }
+        }
+      }
+
+      function openDrawer(type) {
+        stopRouteAnimation();
+        drawerType = type;
+        if (type === "store") {
+          drawerStorePage = state.itemCat || "All";
+          drawerStoreQuery = "";
+        }
+        renderDrawer();
+        el("drawerBackdrop").classList.add("open");
+        el("drawer").classList.add("open");
+      }
+
+      function closeDrawer() {
+        stopRouteAnimation();
+        if (drawerType === "store") {
+          state.itemCat = drawerStorePage || "All";
+          saveState();
+          renderItemCats();
+          syncFilterChips();
+          renderStores();
+        }
+        drawerType = null;
+        el("drawerBackdrop").classList.remove("open");
+        el("drawer").classList.remove("open");
+      }
+
+      function bindEvents() {
+        window.addEventListener("resize", syncTopbarOffset);
+
+        el("openLocationBtn").addEventListener("click", () => openDrawer("location"));
+        el("openAlertsBtn").addEventListener("click", () => { el("alertDot").style.display = "none"; openDrawer("alerts"); });
+        el("openCompareDrawerBtn").addEventListener("click", () => openDrawer("matrix"));
+        el("openSearchDrawerBtn").addEventListener("click", () => { drawerGlobalQuery = ""; openDrawer("search"); });
+        el("closeDrawerBtn").addEventListener("click", closeDrawer);
+        el("drawerBackdrop").addEventListener("click", (e) => { if (e.target === el("drawerBackdrop")) closeDrawer(); });
+
+        el("liveDemoBtn").addEventListener("click", () => { ensureDemoOrder(true); openDrawer("tracking"); });
+
+        el("categoryStrip").addEventListener("click", (e) => {
+          const b = e.target.closest("[data-cat]");
+          if (!b) return;
+          state.category = state.category === b.dataset.cat ? null : b.dataset.cat;
+          renderCategories(); syncFilterChips(); renderStores();
+        });
+
+        el("autoLowestToggle").addEventListener("change", (e) => {
+          state.autoLowest = e.target.checked;
+          saveState();
+          renderCompareSection();
+          showToast(state.autoLowest ? "Auto-pick Lowest Price ON" : "Auto-pick Lowest Price OFF");
+        });
+
+        el("compareSearchInput").addEventListener("input", (e) => { state.compareQuery = e.target.value; renderCompareSection(); });
+        el("compareCategoryChips").addEventListener("click", (e) => {
+          const b = e.target.closest("[data-cmp-cat]");
+          if (!b) return;
+          state.compareCat = b.dataset.cmpCat;
+          renderCompareCategories(); renderCompareSection();
+        });
+
+        el("chipCompareSameGood").addEventListener("click", () => { state.compareMode = !state.compareMode; syncFilterChips(); renderCompareSection(); renderStores(); });
+        el("chipOpenNow").addEventListener("click", () => { state.openNowOnly = !state.openNowOnly; syncFilterChips(); renderStores(); });
+        el("chipRating45").addEventListener("click", () => { state.rating45Only = !state.rating45Only; syncFilterChips(); renderStores(); });
+        el("chipFreeDelivery").addEventListener("click", () => { state.freeDeliveryOnly = !state.freeDeliveryOnly; syncFilterChips(); renderStores(); });
+        el("chipOffers").addEventListener("click", () => { state.offersOnly = !state.offersOnly; syncFilterChips(); renderStores(); });
+        el("chipDrop30").addEventListener("click", () => { state.drop30Only = !state.drop30Only; syncFilterChips(); renderStores(); });
+        el("chipUnder100").addEventListener("click", () => { state.under100Only = !state.under100Only; syncFilterChips(); renderStores(); });
+        el("chipCatalogues").addEventListener("click", () => { state.catalogueOnly = !state.catalogueOnly; syncFilterChips(); renderStores(); });
+        el("chipUnder30Min").addEventListener("click", () => { state.under30MinOnly = !state.under30MinOnly; syncFilterChips(); renderStores(); });
+        el("sortSelect").addEventListener("change", (e) => { state.sortBy = e.target.value; syncFilterChips(); renderStores(); });
+
+        el("chipReset").addEventListener("click", () => {
+          state.category = null; state.itemCat = "All"; state.searchQuery = ""; drawerGlobalQuery = ""; drawerStorePage = "All"; state.compareMode = false;
+          state.openNowOnly = false; state.rating45Only = false; state.freeDeliveryOnly = false;
+          state.offersOnly = false; state.drop30Only = false; state.under100Only = false;
+          state.catalogueOnly = false; state.under30MinOnly = false; state.sortBy = "recommended";
+          state.compareCat = "All"; state.compareQuery = ""; el("compareSearchInput").value = ""; el("sortSelect").value = "recommended";
+          saveState();
+          renderCategories(); renderItemCats(); renderCompareCategories(); syncFilterChips(); renderCompareSection(); renderStores();
+        });
+
+        el("navHomeBtn").addEventListener("click", () => { setActiveNav("home"); window.scrollTo({ top: 0, behavior: "smooth" }); });
+        el("navCompareBtn").addEventListener("click", () => { setActiveNav("compare"); state.compareMode = true; syncFilterChips(); renderCompareSection(); el("compareSection").scrollIntoView({ behavior: "smooth" }); });
+        el("navStoresBtn").addEventListener("click", () => { setActiveNav("stores"); el("storesFeedSection").scrollIntoView({ behavior: "smooth" }); });
+        el("bottomCartBtn").addEventListener("click", () => { setActiveNav("basket"); openDrawer("basket"); });
+        el("navProfileBtn").addEventListener("click", () => { setActiveNav("profile"); openDrawer("profile"); });
+
+        document.addEventListener("click", (e) => {
+          const itemCatBtn = e.target.closest("[data-item-cat]");
+          if (itemCatBtn) {
+            state.itemCat = itemCatBtn.dataset.itemCat;
+            drawerStorePage = state.itemCat;
+            saveState();
+            renderItemCats(); syncFilterChips(); renderStores();
+            return;
+          }
+          const favBtn = e.target.closest("[data-fav]");
+          if (favBtn) {
+            const id = favBtn.dataset.fav;
+            const i = state.favorites.indexOf(id);
+            if (i >= 0) state.favorites.splice(i, 1); else state.favorites.push(id);
+            saveState(); renderStores(); return;
+          }
+          const openStoreBtn = e.target.closest("[data-open-store]");
+          if (openStoreBtn) { drawerStoreId = openStoreBtn.dataset.openStore; openDrawer("store"); return; }
+          const addBtn = e.target.closest("[data-add]");
+          if (addBtn) { const [sId, iId] = addBtn.dataset.add.split(":"); addToCart(sId, iId); return; }
+          const locBtn = e.target.closest("[data-loc]");
+          if (locBtn) {
+            state.locationIdx = Number(locBtn.dataset.loc);
+            saveState(); renderLocation(); closeDrawer();
+            showToast("Location: " + LOCATIONS[state.locationIdx].label); return;
+          }
+          const pageBtn = e.target.closest("[data-store-page]");
+          if (pageBtn) {
+            drawerStorePage = pageBtn.dataset.storePage;
+            state.itemCat = drawerStorePage;
+            saveState();
+            renderItemCats(); syncFilterChips(); renderStores();
+            renderDrawer();
+            return;
+          }
+          const qtyBtn = e.target.closest("[data-qty]");
+          if (qtyBtn) {
+            const [sId, iId, deltaStr] = qtyBtn.dataset.qty.split(":");
+            const row = state.cart.find((c) => c.storeId === sId && c.id === iId);
+            if (row) {
+              row.qty += Number(deltaStr);
+              if (row.qty <= 0) state.cart = state.cart.filter((x) => !(x.storeId === sId && x.id === iId));
+              saveState(); updateBadges(); renderDrawer();
+            }
+            return;
+          }
+          const tipBtn = e.target.closest("[data-tip]");
+          if (tipBtn) { state.riderTip = Number(tipBtn.dataset.tip); renderDrawer(); return; }
+
+          if (e.target.id === "modeDeliveryBtn") { state.fulfillment = "Delivery"; saveState(); renderDrawer(); }
+          else if (e.target.id === "modePickupBtn") { state.fulfillment = "Pick-up"; saveState(); renderDrawer(); }
+          else if (e.target.id === "clearCartBtn") { state.cart = []; saveState(); updateBadges(); renderDrawer(); }
+          else if (e.target.id === "openTrackingFromEmptyBtn" || e.target.id === "openTrackingFromProfileBtn") { ensureDemoOrder(false); openDrawer("tracking"); }
+          else if (e.target.id === "profileLocationBtn") { openDrawer("location"); }
+          else if (e.target.id === "placeOrderBtn") {
+            const noteEl = el("riderNoteInput");
+            if (noteEl) state.riderNote = noteEl.value;
+            const groups = groupCart();
+            const subtotal = groups.reduce((s, g) => s + g.subtotal, 0);
+            const fees = groups.reduce((s, g) => s + g.fee, 0);
+            const walletDeduction = state.useWallet ? Math.min(state.walletBalance, subtotal + fees) : 0;
+            const total = Math.max(0, subtotal + fees + state.riderTip - walletDeduction);
+            if (walletDeduction > 0) state.walletBalance = Math.max(0, state.walletBalance - walletDeduction);
+            const order = ensureDemoOrder(true);
+            order.total = total;
+            state.orders.unshift({ id: order.id, total, stores: groups.map((g) => g.store.name) });
+            state.cart = [];
+            saveState(); updateBadges();
+            openDrawer("tracking");
+            showToast("Multi-store order " + order.id + " confirmed!");
+          }
+          else if (e.target.id === "nextStopBtn") {
+            const order = ensureDemoOrder(false);
+            const stops = order.stops;
+            const cur = stops.findIndex((s) => s.status === "current");
+            if (cur >= 0) {
+              stops[cur].status = "done";
+              if (cur + 1 < stops.length) stops[cur + 1].status = "current";
+              else showToast("Delivered!");
+            } else {
+              const nextIdx = stops.findIndex((s) => s.status === "next");
+              if (nextIdx >= 0) stops[nextIdx].status = "current";
+            }
+            saveState(); renderDrawer();
+          }
+          else if (e.target.id === "saveProfileBtn") {
+            state.profile.name = el("profName").value.trim() || state.profile.name;
+            state.profile.phone = el("profPhone").value.trim() || state.profile.phone;
+            state.profile.email = el("profEmail").value.trim() || state.profile.email;
+            state.profile.address = el("profAddress").value.trim() || state.profile.address;
+            state.profile.password = el("profPass").value || state.profile.password;
+            saveState(); showToast("Profile saved");
+          }
+          else if (e.target.id === "clearDataBtn") {
+            localStorage.removeItem(STORAGE_KEY);
+            Object.assign(state, defaultState());
+            drawerStorePage = "All";
+            updateBadges(); renderLocation(); renderCategories(); renderItemCats(); renderCompareCategories(); syncFilterChips(); renderCompareSection(); renderStores();
+            closeDrawer(); showToast("Saved data cleared");
+          }
+          else if (e.target.id === "logoutBtn") { closeDrawer(); showToast("Logged out of SA PriceDrop"); }
+        });
+
+        document.addEventListener("change", (e) => {
+          if (e.target.id === "useWalletToggle") { state.useWallet = e.target.checked; saveState(); renderDrawer(); }
+          if (e.target.id === "setNotifications") { state.settings.notifications = e.target.checked; saveState(); showToast("Notifications " + (state.settings.notifications ? "ON" : "OFF")); }
+          if (e.target.id === "setXtraPlus") { state.settings.xtraPlus = e.target.checked; saveState(); renderStores(); renderDrawer(); showToast("Xtra Plus " + (state.settings.xtraPlus ? "ON (Free Delivery)" : "OFF")); }
+        });
+
+        document.addEventListener("input", (e) => {
+          if (e.target.id === "drawerStoreSearch") {
+            drawerStoreQuery = e.target.value;
+            renderDrawer();
+            const inp = el("drawerStoreSearch");
+            if (inp) { inp.focus(); inp.setSelectionRange(drawerStoreQuery.length, drawerStoreQuery.length); }
+          } else if (e.target.id === "globalSearchInput") {
+            drawerGlobalQuery = e.target.value;
+            state.searchQuery = e.target.value;
+            syncFilterChips();
+            renderStores();
+            renderGlobalSearchResults();
+          }
+        });
+      }
+
+      loadState();
+      initQuietRealtimeSync();
+      renderLocation();
+      renderCategories();
+      renderItemCats();
+      renderCompareCategories();
+      syncFilterChips();
+      renderCompareSection();
+      renderStores();
+      updateBadges();
+      bindEvents();
+      syncTopbarOffset();
+    })();
+  </script>
+</body>
+</html>
+```<script type="module">
+  // Import the functions you need from the SDKs you need
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+  import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-analytics.js";
+  // TODO: Add SDKs for Firebase products that you want to use
+  // https://firebase.google.com/docs/web/setup#available-libraries
+
+  // Your web app's Firebase configuration
+  // For Firebase JS SDK v7.20.0 and later, measurementId is optional
+  const firebaseConfig = {
+    apiKey: "AIzaSyCWvU4ltic_bv5CbcC0p8FVrtVsSphpKGM",
+    authDomain: "pricedrop-93ee2.firebaseapp.com",
+    projectId: "pricedrop-93ee2",
+    storageBucket: "pricedrop-93ee2.firebasestorage.app",
+    messagingSenderId: "596939209050",
+    appId: "1:596939209050:web:db87e10a7929211c94db63",
+    measurementId: "G-0LCEHDE8X1"
+  };
+
+  // Initialize Firebase
+  const app = initializeApp(firebaseConfig);
+  const analytics = getAnalytics(app);
+</script>
